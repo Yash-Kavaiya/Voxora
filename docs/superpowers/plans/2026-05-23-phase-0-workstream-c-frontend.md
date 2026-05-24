@@ -84,7 +84,7 @@ frontend/
 - Create: `frontend/next.config.ts`
 - Create: `frontend/tailwind.config.ts`
 - Create: `frontend/postcss.config.js`
-- Create: `frontend/eslint.config.mjs`
+- Create: `frontend/.eslintrc.json` (legacy format — `eslint-config-next@15.0.3` does not ship flat-config support)
 - Create: `frontend/.prettierrc`
 - Create: `frontend/.gitignore`
 - Create: `frontend/app/layout.tsx`
@@ -127,6 +127,7 @@ Accept defaults; this generates a baseline. We'll override key files in the next
     "@tanstack/react-query": "^5.62.0",
     "@tanstack/react-table": "^8.20.0",
     "tailwindcss": "^4.0.0",
+    "@tailwindcss/postcss": "^4.0.0",
     "@radix-ui/react-dialog": "^1.1.2",
     "@radix-ui/react-select": "^2.1.2",
     "@radix-ui/react-tabs": "^1.1.1",
@@ -195,13 +196,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  experimental: {
-    typedRoutes: true,
-  },
 };
 
 export default nextConfig;
 ```
+
+> **Note:** `experimental.typedRoutes` was removed because it conflicts with `--turbopack` on Next 15.0.3 (mutually exclusive). Add it back if/when bumping to Next 16+.
 
 - [ ] **Step 5: Install + smoke-check**
 
