@@ -22,9 +22,9 @@ export function Select({
 }: SelectProps) {
   return (
     <RSelect.Root
-      value={value}
-      defaultValue={defaultValue}
-      onValueChange={onValueChange}
+      {...(value !== undefined ? { value } : {})}
+      {...(defaultValue !== undefined ? { defaultValue } : {})}
+      {...(onValueChange !== undefined ? { onValueChange } : {})}
     >
       <RSelect.Trigger
         className={cn(
