@@ -49,3 +49,8 @@ export type SpikeSummaryRow = {
   avg_mos: number | null;
   avg_cost: number | null;
 };
+
+export type SpikeDecisionResponse = {
+  chosen: string | null;
+  link: string;
+};

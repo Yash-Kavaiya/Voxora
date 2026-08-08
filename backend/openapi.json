@@ -1,0 +1,1287 @@
+{
+  "components": {
+    "schemas": {
+      "CallCreate": {
+        "description": "Request to initiate a new outbound call.",
+        "properties": {
+          "hardcoded_prompt_version": {
+            "default": "phase0-v1",
+            "title": "Hardcoded Prompt Version",
+            "type": "string"
+          },
+          "runtime_provider": {
+            "default": "vapi",
+            "description": "vapi | retell | bolna",
+            "title": "Runtime Provider",
+            "type": "string"
+          },
+          "to_number": {
+            "description": "E.164 format",
+            "pattern": "^\\+[1-9]\\d{6,14}$",
+            "title": "To Number",
+            "type": "string"
+          }
+        },
+        "required": [
+          "to_number"
+        ],
+        "title": "CallCreate",
+        "type": "object"
+      },
+      "CallDetailRecording": {
+        "description": "Recording summary embedded in call detail responses.",
+        "properties": {
+          "duration_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Seconds"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "CallDetailRecording",
+        "type": "object"
+      },
+      "CallDetailResponse": {
+        "description": "Full call detail with transcript and recording.",
+        "properties": {
+          "call": {
+            "$ref": "#/components/schemas/CallResponse"
+          },
+          "recording": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CallDetailRecording"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/CallDetailTurn"
+            },
+            "title": "Turns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "call",
+          "turns"
+        ],
+        "title": "CallDetailResponse",
+        "type": "object"
+      },
+      "CallDetailTurn": {
+        "description": "Turn shape embedded in call detail responses.",
+        "properties": {
+          "speaker": {
+            "title": "Speaker",
+            "type": "string"
+          },
+          "started_at_ms": {
+            "title": "Started At Ms",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "speaker",
+          "text",
+          "started_at_ms"
+        ],
+        "title": "CallDetailTurn",
+        "type": "object"
+      },
+      "CallResponse": {
+        "description": "Call record returned by list/create endpoints.",
+        "properties": {
+          "cost_estimate_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Estimate Cents"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "duration_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Seconds"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "from_number": {
+            "title": "From Number",
+            "type": "string"
+          },
+          "hardcoded_prompt_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "phase0-v1",
+            "title": "Hardcoded Prompt Version"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "runtime_call_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runtime Call Id"
+          },
+          "runtime_provider": {
+            "title": "Runtime Provider",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CallStatus"
+          },
+          "to_number": {
+            "title": "To Number",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "vobiz_call_sid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vobiz Call Sid"
+          }
+        },
+        "required": [
+          "id",
+          "to_number",
+          "from_number",
+          "runtime_provider",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "CallResponse",
+        "type": "object"
+      },
+      "CallStatus": {
+        "enum": [
+          "initiated",
+          "ringing",
+          "in_progress",
+          "completed",
+          "failed",
+          "canceled"
+        ],
+        "title": "CallStatus",
+        "type": "string"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "RecordingResponse": {
+        "description": "Recording metadata.",
+        "properties": {
+          "call_id": {
+            "format": "uuid",
+            "title": "Call Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "duration_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Seconds"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mime_type": {
+            "default": "audio/mpeg",
+            "title": "Mime Type",
+            "type": "string"
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Bytes"
+          },
+          "storage_uri_mirror": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Uri Mirror"
+          },
+          "storage_uri_primary": {
+            "title": "Storage Uri Primary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "call_id",
+          "storage_uri_primary",
+          "created_at"
+        ],
+        "title": "RecordingResponse",
+        "type": "object"
+      },
+      "SpikeDecisionResponse": {
+        "description": "ADR decision for the spike dashboard banner.",
+        "properties": {
+          "chosen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chosen"
+          },
+          "link": {
+            "default": "https://github.com/voxora/voxora/blob/main/docs/adr/0001-phase0-runtime-choice.md",
+            "title": "Link",
+            "type": "string"
+          }
+        },
+        "title": "SpikeDecisionResponse",
+        "type": "object"
+      },
+      "SpikeRunCreate": {
+        "description": "Record a manual spike-run scoring.",
+        "properties": {
+          "call_id": {
+            "format": "uuid",
+            "title": "Call Id",
+            "type": "string"
+          },
+          "cost_cents": {
+            "title": "Cost Cents",
+            "type": "integer"
+          },
+          "interruption_rubric_score": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Interruption Rubric Score",
+            "type": "integer"
+          },
+          "notes": {
+            "default": "",
+            "title": "Notes",
+            "type": "string"
+          },
+          "runtime_provider": {
+            "title": "Runtime Provider",
+            "type": "string"
+          },
+          "test_number_category": {
+            "description": "india_landline | india_mobile | international",
+            "title": "Test Number Category",
+            "type": "string"
+          },
+          "transcript_accuracy_score": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Transcript Accuracy Score",
+            "type": "integer"
+          },
+          "ttft_ms": {
+            "title": "Ttft Ms",
+            "type": "integer"
+          },
+          "voice_quality_mos": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Voice Quality Mos",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "runtime_provider",
+          "call_id",
+          "test_number_category",
+          "ttft_ms",
+          "interruption_rubric_score",
+          "transcript_accuracy_score",
+          "voice_quality_mos",
+          "cost_cents"
+        ],
+        "title": "SpikeRunCreate",
+        "type": "object"
+      },
+      "SpikeRunResponse": {
+        "description": "Spike run record.",
+        "properties": {
+          "call_id": {
+            "format": "uuid",
+            "title": "Call Id",
+            "type": "string"
+          },
+          "cost_cents": {
+            "title": "Cost Cents",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "interruption_rubric_score": {
+            "title": "Interruption Rubric Score",
+            "type": "integer"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "string"
+          },
+          "runtime_provider": {
+            "title": "Runtime Provider",
+            "type": "string"
+          },
+          "test_number_category": {
+            "title": "Test Number Category",
+            "type": "string"
+          },
+          "transcript_accuracy_score": {
+            "title": "Transcript Accuracy Score",
+            "type": "integer"
+          },
+          "ttft_ms": {
+            "title": "Ttft Ms",
+            "type": "integer"
+          },
+          "voice_quality_mos": {
+            "title": "Voice Quality Mos",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "runtime_provider",
+          "call_id",
+          "test_number_category",
+          "ttft_ms",
+          "interruption_rubric_score",
+          "transcript_accuracy_score",
+          "voice_quality_mos",
+          "cost_cents",
+          "notes",
+          "created_at"
+        ],
+        "title": "SpikeRunResponse",
+        "type": "object"
+      },
+      "SpikeSummary": {
+        "description": "Aggregated spike comparison across runtimes (frontend contract).",
+        "properties": {
+          "avg_cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Cost"
+          },
+          "avg_mos": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Mos"
+          },
+          "avg_ttft": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Ttft"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "runtime_provider": {
+            "title": "Runtime Provider",
+            "type": "string"
+          }
+        },
+        "required": [
+          "runtime_provider",
+          "n"
+        ],
+        "title": "SpikeSummary",
+        "type": "object"
+      },
+      "TurnResponse": {
+        "description": "A single turn in the conversation transcript.",
+        "properties": {
+          "call_id": {
+            "format": "uuid",
+            "title": "Call Id",
+            "type": "string"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "speaker": {
+            "title": "Speaker",
+            "type": "string"
+          },
+          "started_at_ms": {
+            "title": "Started At Ms",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "call_id",
+          "speaker",
+          "text",
+          "started_at_ms",
+          "created_at"
+        ],
+        "title": "TurnResponse",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Outbound Voice AI SaaS Platform for India",
+    "title": "Voxora API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/calls": {
+      "get": {
+        "description": "List calls with optional filters.",
+        "operationId": "list_calls_api_calls_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "runtime",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Runtime"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status_filter",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status Filter"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CallResponse"
+                  },
+                  "title": "Response List Calls Api Calls Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Calls",
+        "tags": [
+          "calls"
+        ]
+      },
+      "post": {
+        "description": "Initiate a new outbound call.",
+        "operationId": "create_call_api_calls_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CallCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Call",
+        "tags": [
+          "calls"
+        ]
+      }
+    },
+    "/api/calls/{call_id}": {
+      "get": {
+        "description": "Get call detail with turns and recording.",
+        "operationId": "get_call_api_calls__call_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "call_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Call Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Call",
+        "tags": [
+          "calls"
+        ]
+      }
+    },
+    "/api/calls/{call_id}/transcript/stream": {
+      "get": {
+        "description": "SSE endpoint for live transcript streaming.",
+        "operationId": "stream_transcript_api_calls__call_id__transcript_stream_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "call_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Call Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stream Transcript",
+        "tags": [
+          "calls"
+        ]
+      }
+    },
+    "/api/calls/{call_id}/turns": {
+      "get": {
+        "description": "Get all transcript turns for a call.",
+        "operationId": "get_call_turns_api_calls__call_id__turns_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "call_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Call Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TurnResponse"
+                  },
+                  "title": "Response Get Call Turns Api Calls  Call Id  Turns Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Call Turns",
+        "tags": [
+          "calls"
+        ]
+      }
+    },
+    "/api/recordings/by-call/{call_id}": {
+      "get": {
+        "description": "Get recording metadata for a call.",
+        "operationId": "get_recording_by_call_api_recordings_by_call__call_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "call_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Call Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Recording By Call",
+        "tags": [
+          "recordings"
+        ]
+      }
+    },
+    "/api/recordings/by-call/{call_id}/download": {
+      "get": {
+        "description": "Redirect to a signed URL for recording download.",
+        "operationId": "download_recording_by_call_api_recordings_by_call__call_id__download_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "call_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Call Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Recording By Call",
+        "tags": [
+          "recordings"
+        ]
+      }
+    },
+    "/api/recordings/{recording_id}": {
+      "get": {
+        "description": "Redirect to the recording URL for browser playback.",
+        "operationId": "stream_recording_api_recordings__recording_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recording_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recording Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stream Recording",
+        "tags": [
+          "recordings"
+        ]
+      }
+    },
+    "/api/spike/decision": {
+      "get": {
+        "description": "Return the committed runtime spike ADR decision, if present.",
+        "operationId": "get_spike_decision_api_spike_decision_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpikeDecisionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Spike Decision",
+        "tags": [
+          "spike"
+        ]
+      }
+    },
+    "/api/spike/runs": {
+      "post": {
+        "description": "Record a spike-run scoring.",
+        "operationId": "create_spike_run_api_spike_runs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpikeRunCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpikeRunResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Spike Run",
+        "tags": [
+          "spike"
+        ]
+      }
+    },
+    "/api/spike/summary": {
+      "get": {
+        "description": "Get aggregated spike comparison across runtimes.",
+        "operationId": "get_spike_summary_api_spike_summary_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SpikeSummary"
+                  },
+                  "title": "Response Get Spike Summary Api Spike Summary Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Spike Summary",
+        "tags": [
+          "spike"
+        ]
+      }
+    },
+    "/healthz": {
+      "get": {
+        "description": "Liveness probe \u2014 app is running.",
+        "operationId": "liveness_healthz_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Liveness"
+      }
+    },
+    "/readyz": {
+      "get": {
+        "description": "Readiness probe \u2014 DB connectivity + replication lag check.",
+        "operationId": "readiness_readyz_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Readiness"
+      }
+    },
+    "/webhooks/runtime/{provider}/end": {
+      "post": {
+        "description": "Receive call-end events from the agent runtime.",
+        "operationId": "runtime_end_webhooks_runtime__provider__end_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "provider",
+            "required": true,
+            "schema": {
+              "title": "Provider",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Runtime End",
+        "tags": [
+          "webhooks"
+        ]
+      }
+    },
+    "/webhooks/runtime/{provider}/transcript": {
+      "post": {
+        "description": "Receive transcript events from the agent runtime.",
+        "operationId": "runtime_transcript_webhooks_runtime__provider__transcript_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "provider",
+            "required": true,
+            "schema": {
+              "title": "Provider",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Runtime Transcript",
+        "tags": [
+          "webhooks"
+        ]
+      }
+    },
+    "/webhooks/vobiz/answer": {
+      "post": {
+        "description": "Vobiz Answer URL \u2014 called when the outbound call is answered.\nReturns VobizXML that bridges the call to the chosen runtime.",
+        "operationId": "answer_webhook_webhooks_vobiz_answer_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Answer Webhook",
+        "tags": [
+          "webhooks"
+        ]
+      }
+    },
+    "/webhooks/vobiz/status": {
+      "post": {
+        "description": "Vobiz status callback \u2014 called on call state changes.",
+        "operationId": "status_webhook_webhooks_vobiz_status_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Status Webhook",
+        "tags": [
+          "webhooks"
+        ]
+      }
+    }
+  }
+}

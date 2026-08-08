@@ -1,0 +1,3 @@
+# Local dev database (SQLite bootstrap)
+voxora_dev.db
+.local/

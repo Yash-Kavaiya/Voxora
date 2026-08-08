@@ -1,0 +1,96 @@
+version: "3.9"
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: voxora-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: voxora-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: sqlite+aiosqlite:///./data/voxora.db
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-key-change-in-production}
+      VOBIZ_ACCOUNT_SID: ${VOBIZ_ACCOUNT_SID:-}
+      VOBIZ_AUTH_TOKEN: ${VOBIZ_AUTH_TOKEN:-}
+      VOBIZ_FROM_NUMBER: ${VOBIZ_FROM_NUMBER:-}
+      VAPI_API_KEY: ${VAPI_API_KEY:-}
+      RETELL_API_KEY: ${RETELL_API_KEY:-}
+      BOLNA_API_KEY: ${BOLNA_API_KEY:-}
+      GCS_BUCKET: ${GCS_BUCKET:-}
+      GCS_CREDENTIALS_JSON: ${GCS_CREDENTIALS_JSON:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+    volumes:
+      - ./backend:/app
+      - backend_data:/app/data
+    depends_on:
+      redis:
+        condition: service_healthy
+    command: sh -c "python scripts/dev_bootstrap.py && uvicorn voxora.main:app --host 0.0.0.0 --port 8000 --reload"
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: voxora-worker
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: sqlite+aiosqlite:///./data/voxora.db
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-key-change-in-production}
+      VOBIZ_ACCOUNT_SID: ${VOBIZ_ACCOUNT_SID:-}
+      VOBIZ_AUTH_TOKEN: ${VOBIZ_AUTH_TOKEN:-}
+      VOBIZ_FROM_NUMBER: ${VOBIZ_FROM_NUMBER:-}
+      VAPI_API_KEY: ${VAPI_API_KEY:-}
+      RETELL_API_KEY: ${RETELL_API_KEY:-}
+      BOLNA_API_KEY: ${BOLNA_API_KEY:-}
+      GCS_BUCKET: ${GCS_BUCKET:-}
+      GCS_CREDENTIALS_JSON: ${GCS_CREDENTIALS_JSON:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+    volumes:
+      - ./backend:/app
+      - backend_data:/app/data
+    depends_on:
+      redis:
+        condition: service_healthy
+    command: arq voxora.workers.worker_settings.WorkerSettings
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: voxora-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      - backend
+    command: npm run dev
+
+volumes:
+  backend_data:
+  redis_data:

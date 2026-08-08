@@ -1,0 +1,9 @@
+{
+  "name": "Voxora",
+  "short_name": "Voxora",
+  "description": "Voice AI Platform",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050510",
+  "theme_color": "#6366f1"
+}

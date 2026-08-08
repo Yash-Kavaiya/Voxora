@@ -6,6 +6,7 @@ import type {
   CreateCallBody,
   ListCallsQuery,
   SpikeSummaryRow,
+  SpikeDecisionResponse,
 } from "./types.gen";
 
 let _baseUrl = "http://localhost:8000";
@@ -80,4 +81,8 @@ export async function getCall(opts: {
 
 export async function spikeSummary(): Promise<Result<SpikeSummaryRow[]>> {
   return request<SpikeSummaryRow[]>("GET", "/api/spike/summary");
+}
+
+export async function spikeDecision(): Promise<Result<SpikeDecisionResponse>> {
+  return request<SpikeDecisionResponse>("GET", "/api/spike/decision");
 }

@@ -6,22 +6,24 @@ import { SpikeDecisionBanner } from "@/components/spike/SpikeDecisionBanner";
 export const dynamic = "force-dynamic";
 
 export default async function SpikePage() {
-  const { data, error } = await api.spikeSummary();
-  if (error) return <p className="text-danger">Failed: {String(error)}</p>;
-  const rows = (data ?? []) as never[];
+  const [{ data, error }, decisionResult] = await Promise.all([
+    api.spikeSummary(),
+    api.spikeDecision(),
+  ]);
 
-  // ADR fetched separately (Phase 0: stub — wire when ADR API lands)
-  const chosen: string | null = null;
-  const adrLink = "https://github.com/voxora/voxora/blob/main/docs/adr/0001-phase0-runtime-choice.md";
+  if (error) return <p className="text-danger">Failed: {String(error)}</p>;
+  const rows = data ?? [];
+  const chosen = decisionResult.data?.chosen ?? null;
+  const adrLink = decisionResult.data?.link ?? "https://github.com/voxora/voxora/blob/main/docs/adr/0001-phase0-runtime-choice.md";
 
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold text-fg">Runtime spike</h1>
       <SpikeDecisionBanner chosen={chosen} link={adrLink} />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        {rows.map((r: any) => <SpikeMetricsCard key={r.runtime_provider} data={r} />)}
+        {rows.map((r) => <SpikeMetricsCard key={r.runtime_provider} data={r} />)}
       </div>
-      <SpikeComparisonTable rows={rows as any} />
+      <SpikeComparisonTable rows={rows} />
     </div>
   );
 }

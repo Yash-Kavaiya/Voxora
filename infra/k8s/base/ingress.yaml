@@ -1,0 +1,56 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: voxora-ingress
+  namespace: voxora
+  labels:
+    app.kubernetes.io/name: voxora
+    app.kubernetes.io/component: ingress
+  annotations:
+    kubernetes.io/ingress.class: "gce"
+    kubernetes.io/ingress.global-static-ip-name: "voxora-ip"
+    networking.gke.io/managed-certificates: "voxora-cert"
+    networking.gke.io/v1beta1.FrontendConfig: "voxora-frontend-config"
+spec:
+  rules:
+    - host: app.voxora.ai
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 80
+    - host: api.voxora.ai
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: backend
+                port:
+                  number: 80
+---
+apiVersion: networking.gke.io/v1
+kind: ManagedCertificate
+metadata:
+  name: voxora-cert
+  namespace: voxora
+spec:
+  domains:
+    - app.voxora.ai
+    - api.voxora.ai
+---
+apiVersion: networking.gke.io/v1beta1
+kind: FrontendConfig
+metadata:
+  name: voxora-frontend-config
+  namespace: voxora
+spec:
+  redirectToHttps:
+    enabled: true
+    responseCodeName: MOVED_PERMANENTLY_DEFAULT
+  sslPolicy: voxora-ssl-policy

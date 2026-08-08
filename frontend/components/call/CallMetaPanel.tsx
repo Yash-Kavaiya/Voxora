@@ -24,7 +24,8 @@ export function CallMetaPanel({ call }: { call: CallResponse }) {
           <dd className="text-fg">{call.cost_estimate_cents != null ? formatCents(call.cost_estimate_cents) : "—"}</dd>
           <dt className="text-fg-muted">Vobiz SID</dt>
           <dd className="font-mono text-xs text-fg-muted">{call.vobiz_call_sid ?? "—"}</dd>
-          <dt className="text-fg-muted">Prompt</dt><dd className="text-fg">{call.hardcoded_prompt_version}</dd>
+          <dt className="text-fg-muted">Prompt</dt>
+          <dd className="text-fg">{call.hardcoded_prompt_version ?? "—"}</dd>
         </dl>
       </CardBody>
     </Card>
